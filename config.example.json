@@ -1,0 +1,5 @@
+{
+  "geminiApiKey": "ここにAPIキーを貼り付け（このファイルを config.json にリネームすると初回起動時に自動設定されます）",
+  "geminiModel": "gemini-2.5-flash",
+  "geminiFallbackModels": ""
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Trypo Guard 設定</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+<main>
+  <header class="page-head">
+    <img src="icons/icon48.png" alt="" width="40" height="40">
+    <div>
+      <h1>Trypo Guard 設定</h1>
+      <p class="muted">Facebookのリールサムネイルを最初はすべて隠し、Geminiが安全と判定したものだけ表示します。</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Gemini API</h2>
+    <label for="apiKey">APIキー</label>
+    <div class="row">
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... で始まるキー">
+      <button id="toggleKey" type="button" class="ghost">表示</button>
+    </div>
+    <label for="model">モデル名</label>
+    <div class="row">
+      <input id="model" type="text" spellcheck="false" placeholder="gemini-2.5-flash" list="modelList" autocomplete="off">
+      <button id="listModels" type="button" class="ghost">モデル一覧を取得</button>
+    </div>
+    <datalist id="modelList"></datalist>
+    <p class="hint">「モデル一覧を取得」で、このAPIキーで使えるモデルを候補として表示します。速度重視なら名前に <code>flash-lite</code> または <code>flash</code> を含むモデルを選んでください。</p>
+    <p id="modelInfo" class="hint"></p>
+    <label for="fallback">予備モデル（混雑・エラー時に自動で切り替え／カンマ区切りで複数可）</label>
+    <input id="fallback" type="text" spellcheck="false" placeholder="例: gemini-3.5-flash-lite, gemini-2.5-flash-lite" list="modelList" autocomplete="off">
+    <div class="row actions">
+      <button id="save" type="button" class="primary">保存</button>
+      <button id="test" type="button">テスト接続</button>
+    </div>
+    <p id="apiMsg" class="msg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>動作設定</h2>
+    <label class="switch-row">
+      <span>
+        <strong>フィルターを有効にする</strong>
+        <small class="muted">OFFにするとリールは通常どおり表示されます（判定も行いません）。</small>
+      </span>
+      <input id="filterEnabled" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span>
+        <strong>危険判定時に「興味なし」を自動クリック</strong>
+        <small class="muted">投稿の「…」メニューから「興味なし」/「リールを非表示」をベストエフォートで選択します。</small>
+      </span>
+      <input id="autoFeedback" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span>
+        <strong>危険判定時に Facebook で「非表示」＋「報告」を自動実行</strong>
+        <small class="muted">ONにすると、危険と判定したリール動画ごとに ①「リール動画を非表示にする」→ ②「報告する」で「これを見たくない」を選択 → ③ 投稿者の「投稿をすべて非表示にする」を実行します（まとめてON/OFF）。</small>
+        <small class="warn-text">⚠ 違反の申告（いじめ・暴力など）は行いません。投稿者単位で非表示になるため、同じ投稿者の他の投稿も表示されなくなります。1時間あたり最大40件に制限しています。</small>
+      </span>
+      <input id="autoHideReport" type="checkbox" class="switch">
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>統計</h2>
+    <div class="stats">
+      <div><span id="sBlockedToday">0</span><small>今日ブロック</small></div>
+      <div><span id="sSafeToday">0</span><small>今日表示許可</small></div>
+      <div><span id="sTotalBlocked">0</span><small>累計ブロック</small></div>
+      <div><span id="sApiCalls">0</span><small>API呼び出し</small></div>
+      <div><span id="sCacheHits">0</span><small>キャッシュ利用</small></div>
+      <div><span id="sErrors">0</span><small>エラー</small></div>
+      <div><span id="sHidden">0</span><small>FB非表示（累計）</small></div>
+      <div><span id="sReported">0</span><small>FB報告（累計）</small></div>
+      <div><span id="sHiddenAll">0</span><small>投稿者を非表示（累計）</small></div>
+    </div>
+    <p class="muted">キャッシュ件数：<span id="cacheSize">0</span> / 2000</p>
+    <div class="row actions">
+      <button id="clearCache" type="button">キャッシュをクリア</button>
+      <button id="resetStats" type="button" class="ghost">統計とログをリセット</button>
+    </div>
+    <p id="dataMsg" class="msg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>判定履歴（直近100件）</h2>
+    <p class="hint">安全のため、画像そのものは保存・表示しません。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>日時</th><th>結果</th><th>理由</th><th>経路</th></tr></thead>
+        <tbody id="logBody"><tr><td colspan="4" class="muted">まだ履歴はありません</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

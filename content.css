@@ -1,0 +1,67 @@
+/*
+ * Trypo Guard - 初期遮断CSS（document_start で注入）
+ *
+ * ホワイトリスト方式：
+ *   リール関連のメディアは「最初から」完全に視認不能にし、
+ *   content.js が安全と判定した要素（.trypo-safe-verified）だけを通常表示に戻す。
+ *
+ * 注意：content.js 内の SCOPES / MEDIA 定義と同じセレクタを使っています。
+ *       Facebook の DOM 変更に合わせて修正する場合は両方を揃えてください。
+ */
+
+/* 1) リールへのリンクカード本体（画像・動画を含むもの） */
+html:not(.trypo-disabled) a[href*="/reel/"]:has(img, video, image, [style*="background-image"]):not(.trypo-safe-verified),
+html:not(.trypo-disabled) a[href*="/reels/"]:has(img, video, image, [style*="background-image"]):not(.trypo-safe-verified),
+
+/* 2) リール関連スコープ内のすべてのメディア要素（個別に判定・解除） */
+html:not(.trypo-disabled) :is(
+  a[href*="/reel/"],
+  a[href*="/reels/"],
+  div[role="article"]:has(a[href*="/reel/"]),
+  div[role="article"]:has(a[href*="/reels/"]),
+  [aria-label*="リール"],
+  [aria-label*="Reels"],
+  [aria-label*="reels"],
+  [data-trypo-shelf]
+) :is(img, video, image, [style*="background-image"]):not(.trypo-safe-verified, .trypo-blocked[style*="background-image"]:not(img, video, image)),
+
+/* 3) リール専用ページ（/reel/... /reels/...）のメイン領域 */
+html.trypo-reel-page:not(.trypo-disabled) [role="main"] :is(img, video, image, [style*="background-image"]):not(.trypo-safe-verified, .trypo-blocked[style*="background-image"]:not(img, video, image)) {
+  filter: blur(45px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/*
+ * 判定完了（安全）要素は上記セレクタの :not(.trypo-safe-verified) から外れるため、
+ * 制限が自動的に解除され Facebook 本来の表示に戻ります。
+ * （親カードが未判定の間は親側のブラーが残るため、カード内のすべてのメディアが
+ *   安全と判定されるまで表示されません）
+ */
+
+/*
+ * 危険と判定された画像（同じURLの画像は、非表示後の「リール動画が非表示になりました」
+ * 表示の背景などに再利用されても）を、判定結果が出た後もずっと完全に不可視にする。
+ */
+html:not(.trypo-disabled) :is(img, video, image).trypo-blocked {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  filter: blur(45px) !important;
+}
+/* 背景画像タイプは画像だけを消し、中の「元に戻す」「報告する」等のボタンは見えるようにする */
+html:not(.trypo-disabled) .trypo-blocked:not(img, video, image) {
+  background-image: none !important;
+}
+
+/*
+ * 「リール動画が非表示になりました」表示のタイル：中の画像・動画・背景画像を常に完全不可視にする
+ * （安全判定済みでも解除しない。文字やボタンはそのまま見える）
+ */
+html:not(.trypo-disabled) [data-trypo-hidden-tile] :is(img, video, image, canvas) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+html:not(.trypo-disabled) [data-trypo-hidden-tile],
+html:not(.trypo-disabled) [data-trypo-hidden-tile] * {
+  background-image: none !important;
+}
